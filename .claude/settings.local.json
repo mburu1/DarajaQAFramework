@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "WebSearch",
+      "Bash(dotnet --list-sdks)",
+      "Bash(dotnet new *)",
+      "Bash(dotnet add *)",
+      "Bash(dotnet sln *)",
+      "Bash(rm -f Controllers/WeatherForecastController.cs WeatherForecast.cs)",
+      "Bash(rmdir Services)",
+      "Read(//c/Users/Mwangi Wa Mburu/.nuget/packages/testcontainers.mssql/**)",
+      "Read(//f//**)",
+      "Bash(powershell -NoProfile -Command \"Get-Process dotnet -ErrorAction SilentlyContinue | Select-Object Id,StartTime\")",
+      "Bash(powershell -NoProfile -Command \"Get-NetTCPConnection -LocalPort 5274 -ErrorAction SilentlyContinue\")",
+      "Bash(powershell -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\\\"ProcessId=29336 or ProcessId=38248\\\\\" | Select-Object ProcessId,CommandLine | Format-List\")",
+      "Bash(dotnet --version)",
+      "Bash(docker --version)",
+      "Bash(docker info *)",
+      "Bash(dotnet run *)",
+      "Bash(dotnet test *)",
+      "Bash(powershell -Command 'Get-Process -Name dotnet -ErrorAction SilentlyContinue | Where-Object {\\($_.MainModule.FileName\\)} | Select-Object Id')",
+      "Bash(k6 version *)",
+      "Bash(curl *)",
+      "Bash(k6 run *)",
+      "Bash(powershell -Command \"Get-Process -Id 35124 -ErrorAction SilentlyContinue | Stop-Process -Force; Write-Output done\" 2>&1)"
+    ]
+  }
+}

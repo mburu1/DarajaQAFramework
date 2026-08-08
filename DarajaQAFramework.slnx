@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DarajaSandbox.Api/DarajaSandbox.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DarajaSandbox.Api.IntegrationTests/DarajaSandbox.Api.IntegrationTests.csproj" />
+    <Project Path="tests/DarajaSandbox.UI.PlaywrightTests/DarajaSandbox.UI.PlaywrightTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/DarajaSandbox.Api.PostmanCollection/">
+    <File Path="tests/DarajaSandbox.Api.PostmanCollection/DarajaSandbox.postman_collection.json" />
+    <File Path="tests/DarajaSandbox.Api.PostmanCollection/sandbox.postman_environment.json" />
+  </Folder>
+  <Folder Name="/tests/DarajaSandbox.LoadTests/">
+    <File Path="tests/DarajaSandbox.LoadTests/idempotency_load.js" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/test-plan.md" />
+    <File Path="docs/traceability-matrix.md" />
+  </Folder>
+</Solution>
