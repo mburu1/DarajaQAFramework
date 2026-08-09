@@ -17,6 +17,8 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      Sandbox__SharedSecret: ${{ secrets.SANDBOX_SHARED_SECRET || 'daraja-sandbox-secret-2026' }}
     steps:
       - uses: actions/checkout@v4
 
