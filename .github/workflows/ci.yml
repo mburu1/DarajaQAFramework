@@ -17,6 +17,14 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # The API resolves both the X-Api-Key and the X-Callback-Secret checks from
+      # Sandbox:SharedSecret, which appsettings.json ships blank so real values stay
+      # out of the repo. Locally that comes from user-secrets; on the runner nothing
+      # supplies it, so every authenticated call in the integration tests 401s.
+      # This is the sandbox value the tests already hardcode — override it with a
+      # repository secret if the sandbox ever gets a real one.
+      Sandbox__SharedSecret: ${{ secrets.SANDBOX_SHARED_SECRET || 'daraja-sandbox-secret-2026' }}
     steps:
       - uses: actions/checkout@v4
 
