@@ -5,10 +5,18 @@ on:
     branches: [master]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -17,6 +25,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Restore
         run: dotnet restore DarajaQAFramework.slnx
 
@@ -24,40 +37,41 @@ jobs:
         run: dotnet build DarajaQAFramework.slnx --no-restore -c Release
 
       - name: Integration Tests (Testcontainers — needs Docker)
-        run: >
+        run: >-
           dotnet test tests/DarajaSandbox.Api.IntegrationTests
           --no-build -c Release
           --logger "trx;LogFileName=integration-results.trx"
+          --results-directory ${{ github.workspace }}/TestResults
 
       - name: Install Newman
         run: npm install -g newman newman-reporter-htmlextra
 
       - name: Run Postman Collection
-        run: |
-          newman run tests/DarajaSandbox.Api.PostmanCollection/DarajaSandbox.postman_collection.json \
-            -e tests/DarajaSandbox.Api.PostmanCollection/sandbox.postman_environment.json \
-            --reporters cli,htmlextra \
-            --reporter-htmlextra-export newman-report.html
         continue-on-error: true
+        run: >-
+          newman run tests/DarajaSandbox.Api.PostmanCollection/DarajaSandbox.postman_collection.json
+          -e tests/DarajaSandbox.Api.PostmanCollection/sandbox.postman_environment.json
+          --reporters cli,htmlextra
+          --reporter-htmlextra-export newman-report.html
 
       - name: Install Playwright Browsers
-        run: |
-          cd tests/DarajaSandbox.UI.PlaywrightTests
-          dotnet build
-          pwsh bin/Release/net10.0/playwright.ps1 install --with-deps
+        working-directory: tests/DarajaSandbox.UI.PlaywrightTests
+        run: pwsh bin/Release/net10.0/playwright.ps1 install --with-deps
 
       - name: Playwright Tests
-        run: >
+        continue-on-error: true
+        run: >-
           dotnet test tests/DarajaSandbox.UI.PlaywrightTests
           --no-build -c Release
           --logger "trx;LogFileName=playwright-results.trx"
-        continue-on-error: true
+          --results-directory ${{ github.workspace }}/TestResults
 
       - name: Upload Test Results
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-reports
+          if-no-files-found: warn
           path: |
             **/*.trx
             newman-report.html
