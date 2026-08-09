@@ -1,57 +1,8 @@
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Restore
-        run: dotnet restore DarajaQAFramework.slnx
-
-      - name: Build
-        run: dotnet build DarajaQAFramework.slnx --no-restore --configuration Release
-
-      - name: Run integration tests
-        run: >
-          dotnet test tests/DarajaSandbox.Api.IntegrationTests/DarajaSandbox.Api.IntegrationTests.csproj
-          --no-build --configuration Release --logger "trx;LogFileName=integration-tests.trx"
-
-      - name: Install Playwright browsers
-        run: pwsh tests/DarajaSandbox.UI.PlaywrightTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
-
-      - name: Run UI tests
-        run: >
-          dotnet test tests/DarajaSandbox.UI.PlaywrightTests/DarajaSandbox.UI.PlaywrightTests.csproj
-          --no-build --configuration Release --logger "trx;LogFileName=ui-tests.trx"
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: '**/*.trx'
-
-
-
 name: Daraja QA CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 jobs:
@@ -73,8 +24,9 @@ jobs:
         run: dotnet build DarajaQAFramework.slnx --no-restore -c Release
 
       - name: Integration Tests (Testcontainers — needs Docker)
-        run: dotnet test tests/DarajaSandbox.Api.IntegrationTests \
-          --no-build -c Release \
+        run: >
+          dotnet test tests/DarajaSandbox.Api.IntegrationTests
+          --no-build -c Release
           --logger "trx;LogFileName=integration-results.trx"
 
       - name: Install Newman
@@ -95,8 +47,9 @@ jobs:
           pwsh bin/Release/net10.0/playwright.ps1 install --with-deps
 
       - name: Playwright Tests
-        run: dotnet test tests/DarajaSandbox.UI.PlaywrightTests \
-          --no-build -c Release \
+        run: >
+          dotnet test tests/DarajaSandbox.UI.PlaywrightTests
+          --no-build -c Release
           --logger "trx;LogFileName=playwright-results.trx"
         continue-on-error: true
 
